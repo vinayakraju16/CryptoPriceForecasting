@@ -66,6 +66,7 @@ from crypto_prediction.core.models import (  # noqa: E402
     solve_least_squares,
 )
 from crypto_prediction.core.backtest import (  # noqa: E402
+    benchmark_vs_buy_and_hold,
     buy_and_hold,
     strategy_returns,
 )
@@ -474,6 +475,21 @@ class TestBacktest(unittest.TestCase):
         payload = result.to_dict()
         self.assertIn("predictions", payload)
         self.assertEqual(len(payload["predictions"]), len(result.actual))
+        # Every backtest now carries the buy-and-hold benchmark over the same window.
+        self.assertAlmostEqual(
+            payload["benchmark"]["total_return"], result.actual[-1] / result.actual[0] - 1.0)
+        self.assertAlmostEqual(
+            payload["benchmark"]["excess_return"],
+            result.strategy["total_return"] - payload["benchmark"]["total_return"])
+
+    def test_benchmark_excess_return(self):
+        bench = benchmark_vs_buy_and_hold({"total_return": 3.0}, [100.0, 300.0])
+        self.assertAlmostEqual(bench["total_return"], 2.0)
+        self.assertAlmostEqual(bench["excess_return"], 1.0)
+
+    def test_benchmark_handles_short_series(self):
+        bench = benchmark_vs_buy_and_hold({"total_return": 0.5}, [100.0])
+        self.assertNotIn("excess_return", bench)
 
 
 class TestSignals(unittest.TestCase):

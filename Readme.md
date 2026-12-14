@@ -59,13 +59,22 @@ built around that fact rather than pretending otherwise:
 
 Sample of the trade-off being visible - Bitcoin, walk-forward, 2,841 out-of-sample steps:
 
-| model | directional accuracy | sMAPE | simulated return (0.1% fee) |
-|---|---|---|---|
-| drift | 0.533 | 2.73 | +44021% |
-| holt | 0.521 | 3.45 | +598% |
-| ar | 0.485 | 3.97 | +1685% |
-| ensemble | 0.499 | 3.68 | −74% |
-| naive | 0.000 | 2.70 | 0% |
+| model | directional accuracy | sMAPE | simulated return (0.1% fee) | vs. buy & hold |
+|---|---|---|---|---|
+| **buy & hold** (benchmark) | n/a | n/a | **+26,567%** | n/a |
+| drift | 0.533 | 2.73 | +44,021% | **+17,454%** |
+| holt | 0.521 | 3.45 | +598% | −25,969% |
+| ar | 0.485 | 3.97 | +1,685% | −24,882% |
+| ensemble | 0.499 | 3.68 | −74% | −26,641% |
+| naive | 0.000 | 2.70 | 0% | −26,567% |
+
+Read the benchmark row first. Bitcoin rose roughly 266× over this 2013–2021 window, so
+any strategy that is mostly "long" posts a huge number. **The honest measure is the
+excess over simply holding the coin**: only `drift` (effectively a momentum rule that
+steps aside during down-trends) beat buy & hold; every other model, including the
+ensemble, did worse than doing nothing clever at all. `compare` and `backtest` now
+print this benchmark automatically, and the dashboard shows it next to every
+simulated return.
 
 `naive` has the *best* raw price error and a **0%** directional accuracy - it
 predicts "no change" every time. That is exactly the trap a single accuracy

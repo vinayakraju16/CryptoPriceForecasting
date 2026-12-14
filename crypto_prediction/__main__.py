@@ -222,7 +222,10 @@ def cmd_backtest(args) -> int:
     result = walk_forward(
         model, xs, ys, scaler, series.dates[args.lookback:], min_train=args.min_train
     )
-    payload = {"symbol": series.symbol, "model": args.model, "metrics": result.metrics, "strategy": result.strategy}
+    payload = {
+        "symbol": series.symbol, "model": args.model, "metrics": result.metrics,
+        "strategy": result.strategy, "buy_and_hold": result.benchmark,
+    }
     _emit(payload, args.json)
     return 0
 
@@ -236,7 +239,9 @@ def cmd_compare(args) -> int:
         print(json.dumps({name: r.metrics for name, r in results.items()}, indent=2, default=str))
         return 0
     print(f"{args.coin}: {len(results)} model(s) evaluated, best by direction then sMAPE = {best}")
-    print(f"{'model':10s} {'dir_acc':>8s} {'smape':>8s} {'mae':>12s} {'strategy_ret':>13s}")
+    any_result = next(iter(results.values()), None)
+    bench = any_result.benchmark.get("total_return") if any_result else None
+    print(f"{'model':10s} {'dir_acc':>8s} {'smape':>8s} {'mae':>12s} {'strategy_ret':>13s} {'vs_buy_hold':>13s}")
     for name, result in sorted(
         results.items(),
         key=lambda kv: -(kv[1].metrics.get("directional_accuracy") or 0),
@@ -251,8 +256,11 @@ def cmd_compare(args) -> int:
             f"{(f'{direction:.3f}' if isinstance(direction, float) else 'n/a'):>8s} "
             f"{(f'{smape_val:.2f}' if isinstance(smape_val, float) else 'n/a'):>8s} "
             f"{(f'{mae_val:.2f}' if isinstance(mae_val, float) else 'n/a'):>12s} "
-            f"{(f'{strategy:+.2%}' if isinstance(strategy, float) else 'n/a'):>13s}"
+            f"{(f'{strategy:+.2%}' if isinstance(strategy, float) else 'n/a'):>13s} "
+            f"{(f'{strategy - bench:+.2%}' if isinstance(strategy, float) and isinstance(bench, float) else 'n/a'):>13s}"
         )
+    if isinstance(bench, float):
+        print(f"{'buy&hold':10s} {'':>8s} {'':>8s} {'':>12s} {bench:>+13.2%} {'(benchmark)':>13s}")
     return 0
 
 

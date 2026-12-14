@@ -18,8 +18,8 @@ not be installed.
 
 ```python
 reddit = praw.Reddit(
-    client_id="h1oT9ECrvYgR8oipbCwXRg",
-    client_secret="wq3QJIj0mcSB9TAIspKMG7pXTbhpLQ",
+    client_id="<REDACTED>",
+    client_secret="<REDACTED>",
     user_agent="isreal_data",
 )
 ```
@@ -33,6 +33,8 @@ deleting the line does not remove it from history.
 `REDDIT_CLIENT_SECRET` and `REDDIT_USER_AGENT` from the environment and refuses
 to start with an explicit error when any are missing. `.env.example` documents
 the names; `.gitignore` excludes `.env`.
+
+The literal values are redacted here so this document does not re-publish them.
 
 **Action required by the owner:** revoke the exposed credentials in the Reddit
 app console. This cannot be fixed from inside the repository.

@@ -20,7 +20,7 @@ from typing import Dict, List, Optional, Sequence
 
 from .metrics import metric_suite
 
-__all__ = ["BacktestResult", "walk_forward", "strategy_returns", "buy_and_hold"]
+__all__ = ["BacktestResult", "walk_forward", "strategy_returns", "buy_and_hold", "benchmark_vs_buy_and_hold"]
 
 
 @dataclass
@@ -33,12 +33,14 @@ class BacktestResult:
     dates: List[str] = field(default_factory=list)
     metrics: Dict[str, Optional[float]] = field(default_factory=dict)
     strategy: Dict[str, float] = field(default_factory=dict)
+    benchmark: Dict[str, float] = field(default_factory=dict)
 
     def to_dict(self) -> dict:
         return {
             "model": self.model,
             "metrics": self.metrics,
             "strategy": self.strategy,
+            "benchmark": self.benchmark,
             "predictions": [
                 {"date": d, "actual": a, "predicted": p}
                 for d, a, p in zip(self.dates, self.actual, self.predicted)
@@ -87,7 +89,21 @@ def walk_forward(
 
     result.metrics = metric_suite(result.actual, result.predicted)
     result.strategy = strategy_returns(result.actual, result.predicted)
+    result.benchmark = benchmark_vs_buy_and_hold(result.strategy, result.actual)
     return result
+
+
+def benchmark_vs_buy_and_hold(strategy: Dict[str, float], actual: Sequence[float]) -> Dict[str, float]:
+    """Buy-and-hold over the *same* out-of-sample window, plus the strategy's excess return.
+
+    A large simulated return means little on its own: in a bull market, simply
+    holding the coin also returns a lot. ``excess_return`` is the honest number
+    (strategy total return minus buy-and-hold total return).
+    """
+    bench = buy_and_hold(actual)
+    if "total_return" not in bench or "total_return" not in strategy:
+        return bench
+    return {**bench, "excess_return": strategy["total_return"] - bench["total_return"]}
 
 
 def strategy_returns(

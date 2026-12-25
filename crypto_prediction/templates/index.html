@@ -155,11 +155,14 @@ async function loadHistory() {
 
     const m = data.metrics || {};
     const s = data.strategy || {};
+    const b = data.benchmark || {};
     document.getElementById("cards").innerHTML = [
       ["Coin", coin], ["Model", model],
       ["Dir. accuracy", m.directional_accuracy === null ? "n/a" : (m.directional_accuracy * 100).toFixed(1) + "%"],
       ["sMAPE", m.smape === null ? "n/a" : m.smape.toFixed(2) + "%"],
       ["Simulated return", s.total_return === undefined ? "n/a" : pct(s.total_return)],
+      ["Buy & hold (same window)", b.total_return === undefined ? "n/a" : pct(b.total_return)],
+      ["Excess vs buy & hold", b.excess_return === undefined ? "n/a" : pct(b.excess_return)],
       ["Max drawdown", s.max_drawdown === undefined ? "n/a" : pct(s.max_drawdown)],
       ["Trades (0.1% fee)", s.trades === undefined ? "n/a" : s.trades],
       ["Steps evaluated", m.n === undefined ? "n/a" : m.n],

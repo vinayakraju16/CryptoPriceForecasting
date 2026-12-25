@@ -2,8 +2,8 @@
 
 The original notebook had live Reddit API credentials hardcoded:
 
-    reddit = praw.Reddit(client_id="h1oT9ECrvYgR8oipbCwXRg",
-                         client_secret="wq3QJIj0mcSB9TAIspKMG7pXTbhpLQ", ...)
+    reddit = praw.Reddit(client_id="<REDACTED>",
+                         client_secret="<REDACTED>", ...)
 
 Those values are now revoked-by-policy and must never be committed. This script
 reads them from the environment instead and refuses to run without them.
